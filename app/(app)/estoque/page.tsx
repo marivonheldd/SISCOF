@@ -172,7 +172,7 @@ export default async function EstoquePage({ searchParams }: { searchParams: Prom
             key={a.id}
             href={`/estoque?aba=${a.id}`}
             className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
-              aba === a.id ? "bg-marinho-800 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+              aba === a.id ? "bg-marinho-300 text-marinho-950 ring-1 ring-marinho-500/60" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
             }`}
           >
             {a.label}

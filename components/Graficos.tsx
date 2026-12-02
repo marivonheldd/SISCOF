@@ -24,7 +24,7 @@ export type DadosGraficos = {
   estoque: Record<Unidade, { produto: string; saldo: number }[]>;
 };
 
-const CORES = ["#1d3762", "#4f77b6", "#0e9f6e", "#d97706", "#9333ea", "#dc2626", "#0891b2", "#64748b"];
+const CORES = ["#4d4713", "#e6d94a", "#0e9f6e", "#d97706", "#9333ea", "#dc2626", "#0891b2", "#64748b"];
 
 function Bloco({ titulo, icone: I, children }: { titulo: string; icone: typeof BarChart3; children: React.ReactNode }) {
   return (
@@ -60,7 +60,7 @@ export default function Graficos({ dados }: { dados: DadosGraficos }) {
               key={x}
               onClick={() => setU(x)}
               className={`rounded-full px-3 py-1 font-medium ${
-                x === u ? "bg-marinho-800 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                x === u ? "bg-marinho-300 text-marinho-950 ring-1 ring-marinho-500/60" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
               }`}
             >
               {UNIDADE_CURTA[x]}
@@ -80,7 +80,7 @@ export default function Graficos({ dados }: { dados: DadosGraficos }) {
                 <Tooltip formatter={tip} />
                 <Legend />
                 <Bar dataKey="entradas" name="Entradas" fill="#0e9f6e" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="saidas" name="Saídas" fill="#1d3762" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="saidas" name="Saídas" fill="#4d4713" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -92,7 +92,7 @@ export default function Graficos({ dados }: { dados: DadosGraficos }) {
           {cats.length ? (
             <ResponsiveContainer width="100%" height={260}>
               <PieChart>
-                <Pie data={cats} dataKey="total" nameKey="categoria" innerRadius={55} outerRadius={95} paddingAngle={2}>
+                <Pie data={cats} dataKey="total" nameKey="categoria" innerRadius={55} outerRadius={95} paddingAngle={cats.length > 1 ? 2 : 0}>
                   {cats.map((_, i) => (
                     <Cell key={i} fill={CORES[i % CORES.length]} />
                   ))}
@@ -115,7 +115,7 @@ export default function Graficos({ dados }: { dados: DadosGraficos }) {
               <XAxis type="number" tick={{ fontSize: 12 }} tickFormatter={(v) => fmtNum(v)} />
               <YAxis type="category" dataKey="produto" width={150} tick={{ fontSize: 12 }} />
               <Tooltip formatter={tip} />
-              <Bar dataKey="saldo" name="Saldo" fill="#4f77b6" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="saldo" name="Saldo" fill="#e6d94a" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         ) : (

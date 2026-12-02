@@ -164,7 +164,7 @@ export default function SaidaForm({ produtos, hoje, usuario }: { produtos: Produ
                       <td className="font-mono text-xs font-semibold">
                         {l.lote}
                         {i === 0 && (
-                          <span className="ml-2 inline-flex items-center gap-0.5 rounded bg-marinho-800 px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase text-white">
+                          <span className="ml-2 inline-flex items-center gap-0.5 rounded bg-marinho-300 px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase text-marinho-950 ring-1 ring-marinho-500/60">
                             <Star className="h-2.5 w-2.5" /> PEPS
                           </span>
                         )}

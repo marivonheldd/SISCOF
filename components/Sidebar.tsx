@@ -43,11 +43,11 @@ export default function Sidebar({ usuario, perfil }: { usuario: string; perfil: 
   return (
     <>
       {/* Barra superior (celular/tablet) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-marinho-900 px-4 py-3 text-white lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-black/10 bg-marinho-300 px-4 py-3 text-marinho-950 lg:hidden">
         <div className="flex items-center gap-2 font-bold">
           <Snowflake className="h-5 w-5" /> SISCOF
         </div>
-        <button onClick={() => setAberto(true)} aria-label="Abrir menu" className="rounded p-1 hover:bg-white/10">
+        <button onClick={() => setAberto(true)} aria-label="Abrir menu" className="rounded p-1 hover:bg-black/10">
           <Menu className="h-6 w-6" />
         </button>
       </header>
@@ -55,20 +55,20 @@ export default function Sidebar({ usuario, perfil }: { usuario: string; perfil: 
       {aberto && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setAberto(false)} />}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-marinho-900 text-marinho-100 transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-black/10 bg-marinho-300 text-marinho-950 transition-transform lg:translate-x-0 ${
           aberto ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+        <div className="flex items-center justify-between border-b border-black/10 px-5 py-5">
           <div>
-            <div className="flex items-center gap-2 text-xl font-bold text-white">
+            <div className="flex items-center gap-2 text-xl font-bold text-marinho-950">
               <Snowflake className="h-6 w-6" /> SISCOF
             </div>
-            <p className="mt-0.5 text-[11px] leading-tight text-marinho-300">
+            <p className="mt-0.5 text-[11px] leading-tight text-marinho-800">
               Controle de Produtos Frigorificados
             </p>
           </div>
-          <button onClick={() => setAberto(false)} aria-label="Fechar menu" className="rounded p-1 hover:bg-white/10 lg:hidden">
+          <button onClick={() => setAberto(false)} aria-label="Fechar menu" className="rounded p-1 hover:bg-black/10 lg:hidden">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -79,7 +79,7 @@ export default function Sidebar({ usuario, perfil }: { usuario: string; perfil: 
               key={href}
               href={href}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                ativo(href) ? "bg-white text-marinho-900 shadow" : "hover:bg-white/10 hover:text-white"
+                ativo(href) ? "bg-marinho-950 text-marinho-300 shadow" : "hover:bg-black/10"
               }`}
             >
               <Icon className="h-5 w-5" />
@@ -88,16 +88,16 @@ export default function Sidebar({ usuario, perfil }: { usuario: string; perfil: 
           ))}
         </nav>
 
-        <div className="border-t border-white/10 p-4">
+        <div className="border-t border-black/10 p-4">
           <div className="mb-3 flex items-center gap-2 text-sm">
-            <UserCircle2 className="h-5 w-5 text-marinho-300" />
+            <UserCircle2 className="h-5 w-5 text-marinho-800" />
             <div className="min-w-0">
-              <p className="truncate text-white">{usuario}</p>
-              <p className="text-[11px] text-marinho-300">{PERFIS[perfil]}</p>
+              <p className="truncate font-medium text-marinho-950">{usuario}</p>
+              <p className="text-[11px] text-marinho-800">{PERFIS[perfil]}</p>
             </div>
           </div>
           <form action={sair}>
-            <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/10 hover:text-white">
+            <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-black/10">
               <LogOut className="h-4 w-4" /> Sair
             </button>
           </form>

@@ -141,3 +141,29 @@ export async function registrarSaida(d: DadosSaida): Promise<Resultado> {
   revalidatePath("/", "layout");
   return { ok: true, msg: "Saída registrada. Estoque atualizado." };
 }
+
+// ---------------------------------------------------------------- Exclusões (somente ADM)
+
+export async function excluirMovimento(tipo: "entrada" | "saida", id: string, motivo: string): Promise<Resultado> {
+  const sessao = await exigirSessao("admin");
+  if (tipo !== "entrada" && tipo !== "saida") return { ok: false, msg: "Tipo inválido." };
+  if (!UUID.test(id)) return { ok: false, msg: "Registro inválido." };
+  const m = limpa(motivo, 300);
+  if (m.length < 5) return { ok: false, msg: "Informe o motivo da exclusão (mínimo 5 caracteres)." };
+
+  const { error } = await db().rpc(tipo === "saida" ? "excluir_saida" : "excluir_entrada", {
+    p_id: id,
+    p_motivo: m,
+    p_usuario: assinatura(sessao),
+  });
+  if (error) {
+    if (error.code === "PGRST202" || /excluir_(saida|entrada)/.test(error.message))
+      return { ok: false, msg: "O banco ainda não tem a função de exclusão: rode o arquivo supabase/002_exclusoes.sql no SQL Editor." };
+    return { ok: false, msg: traduzErro(error) };
+  }
+  revalidatePath("/", "layout");
+  return {
+    ok: true,
+    msg: tipo === "saida" ? "Saída excluída. A quantidade voltou para o saldo do lote." : "Entrada excluída. O lote saiu do estoque.",
+  };
+}

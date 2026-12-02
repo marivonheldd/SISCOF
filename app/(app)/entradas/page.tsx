@@ -6,6 +6,7 @@ import { pode } from "@/lib/perfis";
 import { fmtData, fmtDataHora, fmtQtd, hoje } from "@/lib/format";
 import { BadgeValidade, Card, PageHeader, TabelaWrap, Vazio } from "@/components/ui";
 import EntradaForm from "./EntradaForm";
+import BotaoExcluir from "@/components/BotaoExcluir";
 
 export const metadata: Metadata = { title: "Entradas" };
 
@@ -29,6 +30,7 @@ export default async function EntradasPage({ searchParams }: { searchParams: Pro
   const gf = (sp.gf ?? "").trim().replace(/[%,()*\\]/g, "");
   const d = db();
   const sessao = await exigirSessao();
+  const admin = sessao.perfil === "admin";
 
   let historico = d
     .from("entradas")
@@ -85,6 +87,7 @@ export default async function EntradasPage({ searchParams }: { searchParams: Pro
                   <th>Validade</th>
                   <th>Responsável</th>
                   <th>Registrado por</th>
+                  {admin && <th className="text-right">Ações</th>}
                 </tr>
               </thead>
               <tbody>
@@ -111,6 +114,16 @@ export default async function EntradasPage({ searchParams }: { searchParams: Pro
                         <br />
                         {fmtDataHora(e.criado_em)}
                       </td>
+                      {admin && (
+                        <td className="text-right">
+                          <BotaoExcluir
+                            tipo="entrada"
+                            id={e.id}
+                            resumo={`${fmtData(e.data_recebimento)} · GF ${e.numero_gf} · ${e.produtos?.nome ?? ""} · lote ${e.lote} · ${fmtQtd(e.quantidade, e.unidade)}`}
+                            bloqueio={Number(e.saldo) < Number(e.quantidade) ? "Este lote já teve saídas: exclua as saídas primeiro" : undefined}
+                          />
+                        </td>
+                      )}
                     </tr>
                   ))}
               </tbody>

@@ -6,6 +6,7 @@ import { pode } from "@/lib/perfis";
 import { fmtData, fmtDataHora, fmtQtd, hoje, REFEICOES, type TipoRefeicao } from "@/lib/format";
 import { Card, PageHeader, TabelaWrap, Vazio } from "@/components/ui";
 import SaidaForm from "./SaidaForm";
+import BotaoExcluir from "@/components/BotaoExcluir";
 
 export const metadata: Metadata = { title: "Saídas" };
 
@@ -27,6 +28,7 @@ type Linha = {
 export default async function SaidasPage() {
   const d = db();
   const sessao = await exigirSessao();
+  const admin = sessao.perfil === "admin";
 
   const [{ data: produtos }, { data: saidas }] = await Promise.all([
     d.from("v_estoque_produto").select("id, codigo, nome, unidade, saldo").gt("saldo", 0).order("nome"),
@@ -73,6 +75,7 @@ export default async function SaidasPage() {
                   <th>Refeição</th>
                   <th>Responsável</th>
                   <th>Registrado por</th>
+                  {admin && <th className="text-right">Ações</th>}
                 </tr>
               </thead>
               <tbody>
@@ -100,6 +103,15 @@ export default async function SaidasPage() {
                       <br />
                       {fmtDataHora(s.criado_em)}
                     </td>
+                    {admin && (
+                      <td className="text-right">
+                        <BotaoExcluir
+                          tipo="saida"
+                          id={s.id}
+                          resumo={`${fmtData(s.data_saida)} · ${s.produtos?.nome ?? ""} · lote ${s.entradas?.lote ?? ""} · ${fmtQtd(s.quantidade, s.unidade)} · ${s.destino}`}
+                        />
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

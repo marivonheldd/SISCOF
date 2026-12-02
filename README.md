@@ -1,5 +1,7 @@
 # SISCOF – Sistema de Controle de Produtos Frigorificados
 
+Desenvolvido pelo **3º Sgt Mion** · Intendência 2021
+
 Sistema web para controlar recebimento, armazenamento, saídas, validade e estoque de carnes, embutidos,
 margarina e demais produtos de uma câmara frigorífica.
 
@@ -17,12 +19,23 @@ margarina e demais produtos de uma câmara frigorífica.
 | **Estoque e validade** | Saldo por produto e por lote, abas de vencendo, vencidos e zerados. |
 | **Movimentações** | Histórico completo de entradas e saídas, com filtros por tipo, período e texto (produto, código, lote, GF) e paginação. |
 
+### Exclusão de entradas e saídas (somente ADM)
+
+O ADM vê um botão de lixeira nas tabelas de **Entradas**, **Saídas** e **Movimentações**. Toda exclusão pede um **motivo**.
+
+- **Excluir uma saída** devolve a quantidade ao saldo do lote.
+- **Excluir uma entrada** só é permitido se o lote ainda não teve saídas. Se teve, exclua as saídas antes.
+- Tudo o que é excluído fica guardado em **Movimentações → filtro "Registros excluídos"**, com o que foi apagado, o motivo,
+  quem excluiu e quando. Esse registro não pode ser alterado.
+
+Quem já usava o sistema antes dessa função precisa rodar uma vez o arquivo `supabase/002_exclusoes.sql` no SQL Editor.
+
 ### Regras de consistência (garantidas no banco de dados)
 
 - Quantidade sempre maior que zero; produtos em unidade/pacote/caixa aceitam só números inteiros.
 - Saída nunca maior que o saldo do lote (o lote é bloqueado durante a operação, então duas saídas ao mesmo tempo não deixam o saldo negativo).
 - Datas futuras, validade anterior ao recebimento, fabricação depois da validade e saída anterior ao recebimento do lote são recusadas.
-- O histórico é **imutável**: entradas e saídas não podem ser editadas nem apagadas.
+- O histórico não pode ser editado. Só o ADM pode excluir um lançamento, com motivo registrado (ver acima).
 - A unidade de um produto não pode mudar depois que ele tem movimentações.
 - Código de produto e nome de categoria são únicos.
 
@@ -119,7 +132,7 @@ O `.gitignore` já impede que o `.env.local` (com a senha e as chaves) vá para 
 
 - Dias para o alerta de "próximo do vencimento": `DIAS_ALERTA_VENCIMENTO` em `lib/format.ts` (padrão: 7).
 - Sugestões de destino na saída: `DESTINOS` em `app/(app)/saidas/SaidaForm.tsx`.
-- Cores: paleta `marinho` em `tailwind.config.ts`.
+- Cores: paleta `marinho` em `tailwind.config.ts` (a cor principal, #F2E86D, é o tom 300).
 
 ## Estrutura
 
