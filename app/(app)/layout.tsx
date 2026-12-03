@@ -10,8 +10,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen">
       <Sidebar usuario={sessao.nome} perfil={sessao.perfil} />
-      <main className="lg:pl-64">
-        <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+      <main className="lg:pl-64 print:pl-0">
+        <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
           {sessao.trocar_senha ? (
             <div className="mx-auto max-w-md">
               <h1 className="mb-2 text-2xl font-bold text-marinho-900">Crie sua senha</h1>

@@ -17,6 +17,7 @@ import {
   UserCircle2,
   Users,
   KeyRound,
+  FileBarChart,
 } from "lucide-react";
 import { sair } from "@/actions/auth";
 import { PERFIS, type Perfil } from "@/lib/perfis";
@@ -28,6 +29,7 @@ const itens: { href: string; label: string; icon: typeof Package; perfis?: Perfi
   { href: "/saidas", label: "Saídas", icon: ArrowUpFromLine },
   { href: "/estoque", label: "Estoque e validade", icon: Warehouse },
   { href: "/movimentacoes", label: "Movimentações", icon: History },
+  { href: "/relatorios", label: "Relatórios", icon: FileBarChart },
   { href: "/usuarios", label: "Usuários", icon: Users, perfis: ["admin"] },
   { href: "/conta", label: "Minha senha", icon: KeyRound },
 ];
@@ -43,7 +45,7 @@ export default function Sidebar({ usuario, perfil }: { usuario: string; perfil: 
   return (
     <>
       {/* Barra superior (celular/tablet) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-black/10 bg-marinho-300 px-4 py-3 text-marinho-950 lg:hidden">
+      <header className="sticky top-0 z-30 flex print:hidden items-center justify-between border-b border-black/10 bg-marinho-300 px-4 py-3 text-marinho-950 lg:hidden">
         <div className="flex items-center gap-2 font-bold">
           <Snowflake className="h-5 w-5" /> SISCOF
         </div>
@@ -55,7 +57,7 @@ export default function Sidebar({ usuario, perfil }: { usuario: string; perfil: 
       {aberto && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setAberto(false)} />}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-black/10 bg-marinho-300 text-marinho-950 transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 print:hidden flex-col border-r border-black/10 bg-marinho-300 text-marinho-950 transition-transform lg:translate-x-0 ${
           aberto ? "translate-x-0" : "-translate-x-full"
         }`}
       >

@@ -30,6 +30,21 @@ O ADM vê um botão de lixeira nas tabelas de **Entradas**, **Saídas** e **Movi
 
 Quem já usava o sistema antes dessa função precisa rodar uma vez o arquivo `supabase/002_exclusoes.sql` no SQL Editor.
 
+### Relatórios
+
+Menu **Relatórios**, disponível para todos os perfis. Escolha o relatório, o período e, se quiser, uma categoria:
+
+| Relatório | O que mostra |
+|---|---|
+| **Consumo por produto** | Total retirado de cada produto, separado por café, almoço, jantar e outro |
+| **Saídas detalhadas** | Cada retirada: data, lote, GF, quantidade, refeição, destino e responsável |
+| **Entradas por GF** | Recebimentos agrupados por Guia de Fornecimento, com subtotal de cada GF |
+| **Posição do estoque numa data** | Quanto havia de cada produto (ou lote) ao fim do dia escolhido |
+
+- **Imprimir / Salvar PDF:** abre a impressão do navegador, em A4 deitado, com cabeçalho, totais e linhas de assinatura.
+  Para gerar PDF, escolha "Salvar como PDF" como impressora.
+- **Baixar Excel:** gera uma planilha `.xlsx` com números e datas formatados, prontos para somar e filtrar.
+
 ### Regras de consistência (garantidas no banco de dados)
 
 - Quantidade sempre maior que zero; produtos em unidade/pacote/caixa aceitam só números inteiros.

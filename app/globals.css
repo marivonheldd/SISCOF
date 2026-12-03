@@ -56,3 +56,35 @@
     @apply bg-slate-50;
   }
 }
+
+/* ---------- Impressão / PDF (relatórios) ---------- */
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media print {
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .tabela.relatorio {
+    font-size: 10px;
+  }
+  .tabela.relatorio thead th {
+    background: #f2e86d !important;
+    color: #1c1a07;
+    border-bottom: 1px solid #1c1a07;
+    padding: 4px 6px;
+  }
+  .tabela.relatorio tbody td {
+    padding: 3px 6px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .tabela.relatorio tr {
+    break-inside: avoid;
+  }
+  .tabela.relatorio tr.secao {
+    break-after: avoid;
+  }
+}
