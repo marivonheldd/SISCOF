@@ -108,7 +108,7 @@ async function PainelConteudo({ searchParams }: { searchParams: Promise<{ sem_pe
   const seisMeses = inicioDoMes(dataHoje, 5);
 
   const [rProd, rLotes, rMens, rCons, rUlt] = await Promise.all([
-    d.from("v_estoque_produto").select("id, nome, unidade, ativo, saldo"),
+    d.from("v_estoque_produto").select("id, nome, unidade, ativo, saldo, categoria"),
     todosLotesComSaldo(),
     d.from("v_movimentos_mensais").select("*").gte("mes", seisMeses),
     d.from("v_consumo_categoria").select("*").gte("mes", seisMeses),
@@ -128,7 +128,7 @@ async function PainelConteudo({ searchParams }: { searchParams: Promise<{ sem_pe
   if (errosBanco.length) console.error("[painel]", errosBanco);
   const produtos = rProd.data, lotes = rLotes.data, mensais = rMens.data, consumo = rCons.data, ultimas = rUlt.data;
 
-  const prods = (produtos ?? []) as { id: string; nome: string; unidade: Unidade; ativo: boolean; saldo: number }[];
+  const prods = (produtos ?? []) as { id: string; nome: string; unidade: Unidade; ativo: boolean; saldo: number; categoria: string }[];
   const mens = (mensais ?? []) as { mes: string; tipo: string; unidade: Unidade; total: number; registros: number }[];
   const cons = (consumo ?? []) as { mes: string; categoria: string; unidade: Unidade; total: number }[];
 
@@ -155,7 +155,7 @@ async function PainelConteudo({ searchParams }: { searchParams: Promise<{ sem_pe
   );
   if (unidades.length === 0) unidades.push("kg");
   const meses = Array.from({ length: 6 }, (_, i) => inicioDoMes(dataHoje, 5 - i));
-  const graficos: DadosGraficos = { unidades, mensal: {} as never, categorias: {} as never, estoque: {} as never };
+  const graficos: DadosGraficos = { unidades, mensal: {} as never, categorias: {} as never, estoque: {} as never, tiposCarne: {} as never };
   for (const u of unidades) {
     graficos.mensal[u] = meses.map((mes) => {
       const soma = (t: string) =>
@@ -165,6 +165,15 @@ async function PainelConteudo({ searchParams }: { searchParams: Promise<{ sem_pe
     const porCat = new Map<string, number>();
     for (const c of cons.filter((c) => c.unidade === u)) porCat.set(c.categoria, (porCat.get(c.categoria) ?? 0) + Number(c.total));
     graficos.categorias[u] = [...porCat].map(([categoria, total]) => ({ categoria, total })).sort((a, b) => b.total - a.total);
+    // Estoque atual por tipo de carne (categorias, exceto margarina)
+    const porTipo = new Map<string, number>();
+    for (const p of prods) {
+      if (p.unidade !== u || Number(p.saldo) <= 0 || /margarina/i.test(p.categoria ?? "")) continue;
+      porTipo.set(p.categoria, (porTipo.get(p.categoria) ?? 0) + Number(p.saldo));
+    }
+    graficos.tiposCarne[u] = [...porTipo]
+      .map(([categoria, total]) => ({ categoria, total: Math.round(total * 1000) / 1000 }))
+      .sort((a, b) => b.total - a.total);
     graficos.estoque[u] = prods
       .filter((p) => p.unidade === u && Number(p.saldo) > 0)
       .map((p) => ({ produto: p.nome, saldo: Number(p.saldo) }))

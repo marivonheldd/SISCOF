@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { BarChart3, PieChart as PieIcon, Boxes } from "lucide-react";
+import { BarChart3, PieChart as PieIcon, Boxes, Beef } from "lucide-react";
 import { fmtNum, UNIDADE_CURTA, type Unidade } from "@/lib/format";
 
 export type DadosGraficos = {
@@ -22,7 +22,23 @@ export type DadosGraficos = {
   mensal: Record<Unidade, { mes: string; entradas: number; saidas: number }[]>;
   categorias: Record<Unidade, { categoria: string; total: number }[]>;
   estoque: Record<Unidade, { produto: string; saldo: number }[]>;
+  /** Estoque atual por tipo de carne (categoria), sem margarina. */
+  tiposCarne: Record<Unidade, { categoria: string; total: number }[]>;
 };
+
+// Cor fixa por tipo de carne; categorias novas usam as cores extras na ordem
+const COR_TIPO: [RegExp, string][] = [
+  [/bovin/i, "#b91c1c"],
+  [/su[ií]n/i, "#f472b6"],
+  [/ave|frango/i, "#f59e0b"],
+  [/peix/i, "#0ea5e9"],
+  [/embutid/i, "#7c2d12"],
+  [/outro/i, "#94a3b8"],
+];
+const CORES_EXTRAS = ["#65a30d", "#8b5cf6", "#0d9488", "#e11d48", "#475569"];
+function corDoTipo(categoria: string, i: number): string {
+  return COR_TIPO.find(([re]) => re.test(categoria))?.[1] ?? CORES_EXTRAS[i % CORES_EXTRAS.length];
+}
 
 const CORES = ["#4d4713", "#e6d94a", "#0e9f6e", "#d97706", "#9333ea", "#dc2626", "#0891b2", "#64748b"];
 
@@ -47,6 +63,8 @@ export default function Graficos({ dados }: { dados: DadosGraficos }) {
   const mensal = dados.mensal[u] ?? [];
   const cats = dados.categorias[u] ?? [];
   const est = dados.estoque[u] ?? [];
+  const tipos = dados.tiposCarne[u] ?? [];
+  const totalTipos = tipos.reduce((s, t) => s + t.total, 0);
   const temMensal = mensal.some((m) => m.entradas || m.saidas);
   const tip = (v: unknown) => `${fmtNum(Number(v))} ${un}`;
 
@@ -106,6 +124,49 @@ export default function Graficos({ dados }: { dados: DadosGraficos }) {
           )}
         </Bloco>
       </div>
+
+      <Bloco titulo={`Estoque atual por tipo de carne (${un})`} icone={Beef}>
+        {tipos.length ? (
+          <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+            <ResponsiveContainer width="100%" height={280}>
+              <PieChart>
+                <Pie
+                  data={tipos}
+                  dataKey="total"
+                  nameKey="categoria"
+                  outerRadius={110}
+                  stroke="#fff"
+                  strokeWidth={2}
+                >
+                  {tipos.map((t, i) => (
+                    <Cell key={t.categoria} fill={corDoTipo(t.categoria, i)} />
+                  ))}
+                </Pie>
+                <Tooltip formatter={tip} />
+              </PieChart>
+            </ResponsiveContainer>
+            <ul className="space-y-2 text-sm">
+              {tipos.map((t, i) => (
+                <li key={t.categoria} className="flex items-center gap-2">
+                  <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: corDoTipo(t.categoria, i) }} />
+                  <span className="min-w-0 flex-1 truncate">{t.categoria}</span>
+                  <span className="tabular-nums text-slate-600">{fmtNum(t.total)} {un}</span>
+                  <span className="w-10 text-right tabular-nums text-slate-400">
+                    {Math.round((t.total / totalTipos) * 100)}%
+                  </span>
+                </li>
+              ))}
+              <li className="flex items-center gap-2 border-t border-slate-100 pt-2 font-semibold">
+                <span className="flex-1">Total</span>
+                <span className="tabular-nums">{fmtNum(Math.round(totalTipos * 1000) / 1000)} {un}</span>
+                <span className="w-10" />
+              </li>
+            </ul>
+          </div>
+        ) : (
+          <SemDados />
+        )}
+      </Bloco>
 
       <Bloco titulo={`Quantidade em estoque por produto (${un})`} icone={Boxes}>
         {est.length ? (
