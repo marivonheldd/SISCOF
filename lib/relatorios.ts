@@ -151,6 +151,7 @@ async function buscarSaidas(p: Parametros): Promise<SaidaRow[]> {
 async function consumo(p: Parametros): Promise<Relatorio> {
   const saidas = await buscarSaidas(p);
   const mapa = new Map<string, Linha & { _u: string }>();
+  const responsaveis = new Map<string, Map<string, number>>();
   for (const s of saidas) {
     const chave = `${s.produto_id}|${s.unidade}`;
     let l = mapa.get(chave);
@@ -174,6 +175,14 @@ async function consumo(p: Parametros): Promise<Relatorio> {
     l[s.tipo_refeicao] = r3(Number(l[s.tipo_refeicao]) + q);
     l.total = r3(Number(l.total) + q);
     l.retiradas = Number(l.retiradas) + 1;
+    const nomes = responsaveis.get(chave) ?? new Map<string, number>();
+    nomes.set(s.responsavel, (nomes.get(s.responsavel) ?? 0) + 1);
+    responsaveis.set(chave, nomes);
+  }
+  // "Bruno Lima (3), Carla Dias (1)" — quem mais retirou primeiro
+  for (const [chave, l] of mapa) {
+    const nomes = [...(responsaveis.get(chave) ?? new Map<string, number>())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    l.responsaveis = nomes.map(([n, q]) => (nomes.length > 1 || q > 1 ? `${n} (${q})` : n)).join(", ");
   }
   const linhas = [...mapa.values()].sort(
     (a, b) => String(a.categoria).localeCompare(String(b.categoria)) || Number(b.total) - Number(a.total),
@@ -193,6 +202,7 @@ async function consumo(p: Parametros): Promise<Relatorio> {
       { chave: "outro", titulo: REFEICOES.outro, tipo: "numero", largura: 12 },
       { chave: "total", titulo: "Total", tipo: "numero", largura: 12 },
       { chave: "retiradas", titulo: "Retiradas", tipo: "numero", largura: 10 },
+      { chave: "responsaveis", titulo: "Responsáveis pela retirada", largura: 34 },
     ],
     secoes: [{ linhas: linhas.map(({ _u, ...l }) => l) }],
     totais: [
@@ -219,7 +229,7 @@ async function saidasDetalhadas(p: Parametros): Promise<Relatorio> {
       { chave: "unidade", titulo: "Un.", largura: 6 },
       { chave: "refeicao", titulo: "Refeição", largura: 14 },
       { chave: "destino", titulo: "Destino", largura: 20 },
-      { chave: "responsavel", titulo: "Responsável", largura: 20 },
+      { chave: "responsavel", titulo: "Responsável pela retirada", largura: 24 },
       { chave: "usuario", titulo: "Registrado por", largura: 24 },
     ],
     secoes: [
